@@ -1,0 +1,31 @@
+BÀI 5 - MINH CHỨNG WORKFLOW SỰ CỐ KHẨN CẤP
+
+CASE 1 - ALERT SUCCESS
+================ CASE 1: ALERT SUCCESS ================
+ETL_RECEIVED rawMessage=orderCode=ORD-2026-0001;licensePlate=30A-12345;urgency=HIGH;description=Truck collision near warehouse gate;incidentTime=2026-08-18T03:40:00
+ETL_EXTRACTED orderCode=ORD-2026-0001 plate=30A-12345 urgency=HIGH
+PHASE_1_COMMITTED incidentId=1 urgency=HIGH notificationStatus=PENDING
++==============================================================+
+|                 !!! RED EMERGENCY ALERT !!!                  |
++==============================================================+
+| Incident ID : 1
+| Order Code  : ORD-2026-0001
+| Plate       : 30A-12345
+| Urgency     : HIGH
+| Time        : 2026-08-18T03:40
+| Description : Truck collision near warehouse gate
++==============================================================+
+ALERT_DELIVERED incidentId=1
+PHASE_2_COMMITTED incidentId=1 notificationStatus=SUCCESS
+DB_VERIFY incidentId=1 exists=true notificationStatus=SUCCESS
+
+CASE 2 - ALERT FAILURE BUT DB STILL SAVED
+================ CASE 2: ALERT FAILURE ================
+ETL_RECEIVED rawMessage=orderCode=ORD-2026-0002;licensePlate=51C-67890;urgency=CRITICAL;description=Vehicle fire [SIMULATE_ALERT_FAILURE];incidentTime=2026-08-18T03:45:00
+ETL_EXTRACTED orderCode=ORD-2026-0002 plate=51C-67890 urgency=CRITICAL
+PHASE_1_COMMITTED incidentId=2 urgency=CRITICAL notificationStatus=PENDING
+ALERT_FAILED incidentId=2 orderCode=ORD-2026-0002 plate=51C-67890 error=Simulated console alert device busy
+com.example.incidentworkflow.exception.AlertDeliveryException: Simulated console alert device busy
+PHASE_2_COMMITTED incidentId=2 notificationStatus=FAILED
+DB_VERIFY incidentId=2 exists=true notificationStatus=FAILED
+WORKFLOW_DEMO_FINISHED totalRows=2
